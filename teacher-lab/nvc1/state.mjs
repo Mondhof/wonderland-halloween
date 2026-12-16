@@ -1,4 +1,4 @@
-import{META,VERSION,PROFILES,PACKETS,SESSION,SOURCES,REFLECT,MODES}from'./content.mjs?v=nvc1';
+import{META,VERSION,PROFILES,PACKETS,SESSION,SOURCES,REFLECT,MODES}from'./content.mjs?v=nvc1b';
 export const clone=x=>JSON.parse(JSON.stringify(x));
 export const hasValue=v=>typeof v==='number'||(typeof v==='string'&&v.trim().length>0)||(Array.isArray(v)&&v.length>0);
 export const norm=s=>String(s??'').toLowerCase().replace(/[’']/g,"'").replace(/[^a-z0-9' ]+/g,' ').replace(/\b(the|a|an|my|his|her|some)\b/g,' ').replace(/\s+/g,' ').trim();
@@ -23,7 +23,7 @@ export function evaluate(profile,mode,snapshot){
 }
 export function missing(profile,mode,t){
  const p=PACKETS[profile][mode],a=t.snapshot?.answers||t.answers||{},audio=t.snapshot?.audio||t.audio||{},flags=t.snapshot?.flags||t.flags||{},list=[];
- if(p.baseline&&!audio[p.baseline.id]&&!flags.baselineUnmeasured)list.push(p.baseline.label);
+ if(p.baseline&&(p.baseline.text?!hasValue(a[p.baseline.id]):(!audio[p.baseline.id]&&!flags.baselineUnmeasured)))list.push(p.baseline.label);
  for(const q of p.listening){if(!hasValue(a[q.id]))list.push(q.label);if(q.evidencePrompt&&!hasValue(a[q.id+'_ev']))list.push(q.label+'依据');}
  for(const q of [...(p.setup||[]),...p.tkt,...p.writing.filter(q=>!q.optional)]){if(!hasValue(a[q.id]))list.push(q.label);if(q.fix&&!hasValue(a[q.id+'_fix']))list.push(q.label+(q.fixShort||'改写'));}
  for(const q of p.checks||[]){if(!hasValue(a[q.id]))list.push(q.label);else if(q.noteWhen!==undefined&&a[q.id]===q.noteWhen&&!hasValue(a[q.id+'_note']))list.push(q.label+'说明');}

@@ -1,5 +1,5 @@
-import{META,VERSION,PROFILES,PACKETS,SESSION,SOURCES,REFLECT,MODES}from'./content.mjs?v=nvc1';
-import{clone,hasValue,freshTask,freeze,evaluate,missing,exportPackage,completion}from'./state.mjs?v=nvc1';
+import{META,VERSION,PROFILES,PACKETS,SESSION,SOURCES,REFLECT,MODES}from'./content.mjs?v=nvc1b';
+import{clone,hasValue,freshTask,freeze,evaluate,missing,exportPackage,completion}from'./state.mjs?v=nvc1b';
 const MAX_BYTES=8*1024*1024;
 const PREFIX=META.prefix,app=document.querySelector('#app');
 const FIRST=Object.keys(PROFILES)[0];let profile=FIRST;try{profile=localStorage.getItem(PREFIX+'profile')||FIRST;}catch{}if(!PROFILES[profile])profile=FIRST;
@@ -23,9 +23,9 @@ async function getClip(key){const db=await database();return new Promise((res,re
 function stopSound(){document.querySelectorAll('audio').forEach(a=>a.pause());}
 const mmss=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(Math.floor(s%60)).padStart(2,'0');
 const sinceStart=start=>Math.max(0,Math.floor((Date.now()-Date.parse(start))/1000));
-const baselineNeeded=(mode,t)=>{const b=packet(mode).baseline;return!!b&&!t.audio[b.id]&&!t.flags.baselineUnmeasured;};
+const baselineNeeded=(mode,t)=>{const b=packet(mode).baseline;if(!b)return false;if(b.text)return!t.flags.modelExposedAt;return!t.audio[b.id]&&!t.flags.baselineUnmeasured;};
 const opened=mode=>reviewer||!PREV[mode]||!!record.tasks[PREV[mode]]?.snapshot;
-const needsDevice=mode=>{const p=packet(mode);return p.audio.length>0||p.speaking.length>0||!!p.baseline;};
+const needsDevice=mode=>{const p=packet(mode);return p.audio.length>0||p.speaking.length>0||(!!p.baseline&&!p.baseline.text);};
 
 // ---------- 音频预先下载（存进浏览器缓存，学校网络慢也不卡在半路） ----------
 const within=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(Error('timeout')),ms))]);
@@ -73,6 +73,7 @@ function recorder(group,q,locked=false){
  const owner=task(group),data=owner.snapshot?.audio||owner.audio||{},clip=data[q.id],max=q.maxSec||120;
  return`<div class="record" data-record="${group}:${q.id}"><div class="row"><button data-action="record" data-group="${group}" data-id="${q.id}" ${locked?'disabled':''}>开始录音</button><button class="secondary" data-action="stop-record" disabled>停止并保存录音</button><span data-record-status>${clip?'录音已保存，请试听确认有声音':'尚未录音 · 最长'+mmss(max)}</span></div>${clip?`<audio controls preload="metadata" data-clip="${esc(clip.key)}"></audio><p class="hint">${clip.duration.toFixed(1)}秒 · 已存本机。${q.minSec&&clip.duration<q.minSec?'<b class="danger">不到'+q.minSec+'秒，算没完成，请重录。</b>':''}</p>`:''}<label class="upload">备用：上传已有音频（最长${mmss(max)}）<input type="file" accept="audio/*,.m4a" data-upload="${group}:${q.id}" ${locked?'disabled':''}></label></div>`;
 }
+function textBase(b,mode,t,locked){const v=(t.snapshot?.answers||t.answers)[b.id]||'',done=!!t.flags.modelExposedAt,dis=locked||done;return`<section class="paper"><h2>${esc(b.section)}</h2><p>${esc(b.rule)}</p><div class="taskline"><h3>${esc(b.title)}</h3><p class="material">${esc(b.prompt)}</p><p class="hint">${esc(b.hint||'')}</p><textarea id="${b.id}" maxlength="${b.max||1500}" data-answer="${b.id}" data-mode="${mode}" style="min-height:${(b.rows||8)*28}px" spellcheck="false" ${dis?'disabled':''}>${esc(v)}</textarea>${!locked&&!done?`<p><button data-action="baseline-done" data-mode="${mode}">写完了，开始做选择题</button></p><p class="hint">点了以后，这段就不能再改。</p>`:done?'<p class="hint">这段已写完锁定。</p>':''}</div></section>`;}
 const speakBlock=(q,group,locked)=>`<div class="taskline"><h3>${esc(q.title)}</h3><p class="material">${esc(q.prompt)}</p><p class="hint">${esc(q.hint||'')}</p>${recorder(group,q,locked)}</div>`;
 
 function audioCard(a,mode){
@@ -104,11 +105,11 @@ function exam(mode){
  const startBox=!t.startedAt?(dev?`<section class="paper"><h2>先准备，再开始</h2>${pre}<audio controls src="./audio/device-check.mp3" data-begin="0" data-end="5"></audio><p class="hint">只是试音，不含答案。${p.speaking.length?'录音需要允许麦克风。':''}</p><label><input type="checkbox" id="device-check" ${t.flags.deviceConfirmed?'checked':''}> 我听到了试音${p.speaking.length?'，也准备好录音了':''}。</label><p><button data-action="start" data-mode="${mode}">开始并计时</button></p></section>`:`<section class="paper"><h2>准备好了就开始</h2>${p.limitSeconds?`<p class="notice warn">这一段限时${mmss(p.limitSeconds)}，到点自动锁定，没做完的按未答。</p>`:''}<p><button data-action="start" data-mode="${mode}">开始并计时</button></p></section>`)
  :`<div class="timerbar"><span>${t.snapshot?'本段原答已锁定':p.limitSeconds?'限时作答 · 到点自动锁定':'作答中 · 建议'+p.minutes+'分钟内完成'}</span><b class="timer" ${t.snapshot?'':p.limitSeconds?`data-limit="${p.limitSeconds}" data-limit-start="${t.startedAt}" data-limit-mode="${mode}"`:`data-start="${t.startedAt}"`}>${t.snapshot?mmss(t.snapshot.elapsedSeconds):p.limitSeconds?mmss(Math.max(0,p.limitSeconds-sinceStart(t.startedAt))):mmss(sinceStart(t.startedAt))}</b></div>`;
  const S={};
- S.baseline=p.baseline?`<section class="paper"><h2>${esc(p.baseline.section)}</h2><p>${esc(p.baseline.rule)}</p>${t.flags.baselineUnmeasured?'<p class="notice warn">这段录音已标为未测。</p>':''}${speakBlock(p.baseline,mode,locked||!!t.flags.modelExposedAt)}${needBase&&t.startedAt&&!t.snapshot?'<p class="hint">麦克风实在用不了：<button class="secondary" data-action="baseline-skip" data-mode="'+mode+'">标为未测，继续往下</button></p>':''}</section>`:'';
+ S.baseline=p.baseline?.text?textBase(p.baseline,mode,t,locked):p.baseline?`<section class="paper"><h2>${esc(p.baseline.section)}</h2><p>${esc(p.baseline.rule)}</p>${t.flags.baselineUnmeasured?'<p class="notice warn">这段录音已标为未测。</p>':''}${speakBlock(p.baseline,mode,locked||!!t.flags.modelExposedAt)}${needBase&&t.startedAt&&!t.snapshot?'<p class="hint">麦克风实在用不了：<button class="secondary" data-action="baseline-skip" data-mode="'+mode+'">标为未测，继续往下</button></p>':''}</section>`:'';
  S.listen=p.listening.length?p.listenParts.map(part=>{const qs=p.listening.filter(q=>q.part===part.id),shared=part.audio?p.audio.find(x=>x.id===part.audio):null;return`<section class="paper"><h2>${esc(part.title)}</h2>${part.rules.map(x=>`<p class="hint">${esc(x)}</p>`).join('')}${shared?`<div class="taskline">${audioCard(shared,mode)}</div>`:''}${shared&&part.notesTitle?`<h3>${esc(part.notesTitle)}</h3>`:''}${qs.map(q=>{const a=!shared&&q.audio?p.audio.find(x=>x.id===q.audio):null;return`<div class="taskline">${a?audioCard(a,mode):''}<fieldset ${locked?'disabled':''}>${question(q,mode,locked)}${evidence(q,mode,locked)}</fieldset></div>`;}).join('')}</section>`;}).join('')+`<section class="paper"><label><input type="checkbox" id="audio-failure" data-mode="${mode}" ${t.flags.audioFailure?'checked':''} ${t.snapshot?'disabled':''}> 播放故障，听力标为未测（同时在教务群里说一声，不要猜着选）</label></section>`:'';
  S.setup=p.setup?.length?`<section class="paper"><h2>${esc(p.setupTitle||'先填我的周六课')}</h2>${p.setupHint?`<p class="hint">${esc(p.setupHint)}</p>`:''}<fieldset ${locked?'disabled':''}>${p.setup.map(q=>question(q,mode,locked)).join('')}</fieldset></section>`:'';
  const lockChoices=locked||needBase;
- S.concept=p.tkt.length?`<section class="paper"><h2>${esc(p.conceptTitle)} · ${p.tkt.length}题</h2>${needBase&&!locked?'<p class="notice warn">先录完上面的录音，这里才能作答。开始作答后，录音就不能再改。</p>':''}<p class="hint">${esc(p.conceptRule)}</p><fieldset ${lockChoices?'disabled':''}>${block(p.tkt,mode,lockChoices)}</fieldset></section>`:'';
+ S.concept=p.tkt.length?`<section class="paper"><h2>${esc(p.conceptTitle)} · ${p.tkt.length}题</h2>${needBase&&!locked?(p.baseline?.text?'<p class="notice warn">先写完上面的回忆，点「写完了」，这里才能作答。</p>':'<p class="notice warn">先录完上面的录音，这里才能作答。开始作答后，录音就不能再改。</p>'):''}<p class="hint">${esc(p.conceptRule)}</p><fieldset ${lockChoices?'disabled':''}>${block(p.tkt,mode,lockChoices)}</fieldset></section>`:'';
  S.writing=p.writing.length?`<section class="paper"><h2>${esc(p.writingTitle||'写下来')}</h2>${p.writingHint?`<p class="hint">${esc(p.writingHint)}</p>`:''}<fieldset ${locked?'disabled':''}>${block(p.writing,mode,locked)}</fieldset></section>`:'';
  S.compose=p.compose?`<section class="paper"><h2>${esc(p.compose.title)}</h2><p class="hint">${esc(p.compose.hint)}</p><textarea class="compose" readonly data-compose="${mode}">${esc(composeText(mode))}</textarea><p><button class="secondary" data-action="copy-compose" data-mode="${mode}">复制这段指令</button></p></section>`:'';
  S.speak=p.speaking.length?`<section class="paper"><h2>${esc(p.speakTitle||'录音')}</h2><p class="hint">${esc(p.speakHint||'直接对孩子说，不讲教学理论，不用写稿。录音时会显示用时。')}</p>${p.speaking.map(q=>speakBlock(q,mode,locked)).join('')}</section>`:'';
@@ -123,12 +124,13 @@ function answerText(q,v){if(v===undefined||v===null||v==='')return'未答';retur
 function rightText(q){return q.type==='picture'?'图'+'ABC'[q.answer]:q.type==='gap'?q.accept[0]:q.options[q.answer];}
 function feedbackBody(mode,snap,preview=false){
  const p=packet(mode),r=evaluate(profile,mode,snap),scoredItems=[...p.listening.map((q,i)=>[q,r.listening.items[i]]),...p.tkt.map((q,i)=>[q,r.concept.items[i]])].filter(([q])=>q.answer!==undefined||q.type==='gap');
- const clips=[...(p.baseline?[p.baseline]:[]),...p.speaking];
+ const clips=[...(p.baseline&&!p.baseline.text?[p.baseline]:[]),...p.speaking],tb=p.baseline?.text?p.baseline:null;
  const skills=Object.entries(r.concept.bySkill).map(([k,s])=>`${k} ${s.points}/${s.max}`).join('；'),parts=Object.entries(r.listening.byPart||{}).map(([k,s])=>`${k} ${s.points}/${s.max}`).join('；');
  const summary=scoredItems.length?`<p class="notice">${p.listening.length?`听力：${r.listening.points}/${r.listening.measuredMax}${parts?`（${parts}）`:''}${r.listening.unmeasured?'，未测'+r.listening.unmeasured:''}；`:''}${p.tkt.some(q=>q.answer!==undefined)?`选择判断：${r.concept.points}/${r.concept.measuredMax}${skills?`（${skills}）`:''}。`:''}分项记录，不换算等级，不做两人排名。${p.tkt.some(q=>q.fix)?'改写的句子由'+(META.reviewer||'月神')+'人工看。':''}</p>`:`<p class="notice">这一段没有选择题，写的内容由${META.reviewer||'月神'}人工看。</p>`;
  return`${preview?'<p class="notice warn">审阅示例，不产生老师成绩。</p>':''}${summary}
 ${scoredItems.map(([q,x])=>`<details><summary>${esc(q.label)} · ${x.correct===true?'正确':x.correct===false?'需核对':'未测/未答'}</summary>${q.context?`<p class="hint">${esc(q.context)}</p>`:''}<p>${esc(q.prompt)}</p><p>你的答案：${esc(answerText(q,x.value))}</p>${x.evidence!==undefined?`<p>你写的依据：${esc(x.evidence||'未写')}</p>`:''}${x.fix!==undefined?`<p>${esc(q.fixLabel||'你改写的')}：${esc(x.fix||'未写')}</p>`:''}<p>答案：${esc(rightText(q))}</p><p>${esc(x.reason&&x.reason!=='未答，不作能力判断'?x.reason:q.explanation)}</p></details>`).join('')}
-${clips.length?`<details><summary>录音 · 人工复核看这几点</summary>${clips.map(q=>`<h3>${esc(q.title)}</h3><p>${q.criteria.map(esc).join('；')}</p>${snap.audio?.[q.id]?`<audio controls data-clip="${esc(snap.audio[q.id].key)}"></audio>`:'<p>没有录音，记未测。</p>'}`).join('')}</details>`:''}`;
+${clips.length?`<details><summary>录音 · 人工复核看这几点</summary>${clips.map(q=>`<h3>${esc(q.title)}</h3><p>${q.criteria.map(esc).join('；')}</p>${snap.audio?.[q.id]?`<audio controls data-clip="${esc(snap.audio[q.id].key)}"></audio>`:'<p>没有录音，记未测。</p>'}`).join('')}</details>`:''}
+${tb?`<details><summary>回忆 · 人工复核看这几点</summary><h3>${esc(tb.title)}</h3><p>${tb.criteria.map(esc).join('；')}</p><p>你写的：${esc(snap.answers?.[tb.id]||'未写')}</p></details>`:''}`;
 }
 function feedback(mode){const p=packet(mode),n=NEXT[mode];return`<section class="paper" id="feedback"><h2>${p.tkt.length||p.listening.length?'看答案和解析，再进下一段':'本段已锁定'}</h2>${feedbackBody(mode,task(mode).snapshot)}<div class="row"><button class="secondary" data-route="${n}">进入${n==='records'?'交卷':NAMES[n]}</button></div></section>`;}
 
@@ -213,7 +215,7 @@ function refreshCompose(mode){const box=document.querySelector(`[data-compose="$
 
 app.addEventListener('paste',e=>{const el=e.target,id=el.dataset?.answer||(el.dataset?.reflect&&'reflect_'+el.dataset.reflect);if(!id)return;const n=(e.clipboardData?.getData('text')||'').length,p=(record.pastes[id]??={count:0,chars:0,at:[]});p.count++;p.chars+=n;p.at.push(new Date().toISOString());save();});
 app.addEventListener('input',e=>{const el=e.target;
- if(el.dataset.answer){const mode=el.dataset.mode,t=task(mode);if(t.snapshot||!t.startedAt)return;if(baselineNeeded(mode,t)&&!packet(mode).setup?.some(q=>q.id===el.dataset.answer)){render();toast('请先录完本段的录音。');return;}t.answers[el.dataset.answer]=el.type==='radio'||el.tagName==='SELECT'?(el.value===''?'':Number(el.value)):el.value;if(packet(mode).baseline)lockBaselineOnAnswer(mode);save();refreshCompose(mode);}
+ if(el.dataset.answer){const mode=el.dataset.mode,t=task(mode);if(t.snapshot||!t.startedAt)return;const bb=packet(mode).baseline,isBase=!!bb&&el.dataset.answer===bb.id;if(isBase&&t.flags.modelExposedAt)return;if(!isBase&&baselineNeeded(mode,t)&&!packet(mode).setup?.some(q=>q.id===el.dataset.answer)){render();toast(bb?.text?'请先写完上面的回忆，点「写完了」。':'请先录完本段的录音。');return;}t.answers[el.dataset.answer]=el.type==='radio'||el.tagName==='SELECT'?(el.value===''?'':Number(el.value)):el.value;if(bb&&!isBase)lockBaselineOnAnswer(mode);save();refreshCompose(mode);}
  else if(el.dataset.multi){const mode=el.dataset.mode,t=task(mode);if(t.snapshot||!t.startedAt)return;t.answers[el.dataset.multi]=[...document.querySelectorAll(`[data-multi="${el.dataset.multi}"]:checked`)].map(x=>Number(x.value));save();refreshCompose(mode);}
  else if(el.dataset.reflect){record.reflect.answers[el.dataset.reflect]=el.value;record.reflect.updatedAt=new Date().toISOString();save();}
 });
@@ -227,6 +229,7 @@ app.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b|
  const act=b.dataset.action;
  if(b.dataset.route){if(recording)throw Error('请先停止并保存录音，再切换页面。');stopSound();route=b.dataset.route;render();window.scrollTo(0,0);}
  else if(act==='baseline-skip'){const t=task(b.dataset.mode);if(!t.startedAt||t.snapshot)throw Error('请先开始本段。');t.flags.baselineUnmeasured=true;save();render();}
+ else if(act==='baseline-done'){const mode=b.dataset.mode,t=task(mode),bb=packet(mode).baseline;if(!t.startedAt||t.snapshot)throw Error('请先开始本段。');if(((t.answers[bb.id]||'').trim().length)<(bb.minChars||1))throw Error('先写上面的回忆。想不起来就照实写「想不起来」。');t.flags.modelExposedAt=new Date().toISOString();save();render();}
  else if(act==='preload'){b.disabled=true;try{await preload(b.dataset.mode);toast('音频已全部下载到这台电脑。');}finally{b.disabled=false;}}
  else if(act==='original-play'){const a=document.querySelector(`audio[data-listen="${b.dataset.audio}"]`);if(!a.getAttribute('src')){await preload(a.dataset.mode);}if(a.paused){if(a.currentTime>=Number(a.dataset.end))a.currentTime=Number(a.dataset.begin);a.playbackRate=1;await a.play();}else a.pause();}
  else if(act==='original-reset'){const a=document.querySelector(`audio[data-listen="${b.dataset.audio}"]`);a.currentTime=Number(a.dataset.begin);}
