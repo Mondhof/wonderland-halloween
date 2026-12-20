@@ -125,3 +125,12 @@ body.student #bar,body.student #notes{display:none}
 #map i{display:block;height:100%;background:var(--gold)}
 body.student #map{display:none}
 video{background:#000}
+
+.cover .logo{position:absolute;left:44px;top:34px;z-index:6}
+.cover .logo img{width:360px;display:block;filter:drop-shadow(0 2px 4px rgba(0,0,0,.35))}
+.cover .glow{top:120px!important}
+.cover .t3{top:470px!important}
+.cover .t1{top:170px!important}
+.tchr{transition:opacity .2s}
+body.student .tchr{visibility:hidden}
+.tchr{opacity:.85}

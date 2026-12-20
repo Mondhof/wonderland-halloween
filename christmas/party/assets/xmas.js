@@ -105,8 +105,7 @@ R.cover=function(pg,o){pg.classList.add("cover","wool");snow(pg);
  pg.appendChild(el("div","glow",'<svg viewBox="0 0 140 190" width="260" height="300"><defs><linearGradient id="gl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff7d6"/><stop offset="1" stop-color="#ffc766"/></linearGradient></defs><path d="M70 6L112 70H28ZM70 40L124 112H16ZM70 74L136 152H4Z" fill="url(#gl)"/><rect x="62" y="150" width="16" height="34" fill="#ffc766"/></svg>'));
  pg.appendChild(el("div","hat",'<svg viewBox="0 0 150 110"><path d="M14 92Q24 14 92 10Q132 10 140 52Q108 36 82 46Q44 52 14 92Z" fill="#d2202c"/><rect x="8" y="80" width="124" height="28" rx="14" fill="#fffaf0"/><circle cx="140" cy="52" r="15" fill="#fffaf0"/></svg>'));
  pg.appendChild(el("div","t1","Merry<br>Christmas"));
- pg.appendChild(el("div","t2","圣诞快乐 · 温德兰圣诞活动"));
- pg.appendChild(el("div","t3","Wonderland Christmas Party"));
+ pg.appendChild(el("div","t3","Wonderland Christmas Party"));pg.appendChild(el("div","logo",'<img src="assets/logo-white.png" alt="Wonderland">'));
  var d=el("div","deco",'<span style="display:inline-block;margin-left:24px">'+santa(150)+'</span><span style="display:inline-block;margin-left:10px">'+gift(100)+'</span><span style="display:inline-block;margin-left:6px">'+gift(74,"#1f7a42","#fff")+'</span>');d.style.left="0";pg.appendChild(d);
  var d2=el("div","deco",tree(120));d2.style.right="30px";pg.appendChild(d2);
  pg.appendChild(el("div","hint","Let's open the door! →"))};
@@ -127,37 +126,37 @@ R.divider=function(pg,o){pg.classList.add("divider","wool");
  snow(pg)};
 function songpage(pg,o){var b=paperPage(pg,o,o.withSanta?"Sing with Santa!":"Sing and shake the bells!");
  var r=el("div","row");r.style.flexWrap="nowrap";r.style.gap="34px";
- r.innerHTML='<div class="polaroid" style="padding:14px 14px 40px"><video controls preload="metadata" src="video/jingle.mp4" style="width:560px;height:315px;display:block;border-radius:2px"></video></div><div class="say" style="text-align:left;font-size:36px;line-height:1.55;font-style:italic">'+LYR.join("<br>")+'<small>跟着视频唱（歌词仅供提示）</small></div>';
+ r.innerHTML='<div class="polaroid" style="padding:14px 14px 40px"><video controls preload="metadata" src="video/jingle.mp4" style="width:560px;height:315px;display:block;border-radius:2px"></video></div><div class="say" style="text-align:left;font-size:36px;line-height:1.55;font-style:italic">'+LYR.join("<br>")+'<small class="tchr">跟着视频唱（歌词仅供提示）</small></div>';
  b.appendChild(r);pg.querySelector(".paper").appendChild(el("div","hohoho","HO HO HO!"));
  pg._stop=function(){var v=pg.querySelector("video");if(v)v.pause()}}
 R.song=songpage;
 R.video=function(pg,o){var b=paperPage(pg,o,"Watch and say: What can you see?");
- var r=el("div","row");r.style.gap="30px";r.innerHTML='<div class="polaroid" style="padding:14px 14px 40px;transform:rotate(1.5deg)"><video controls preload="metadata" src="video/origin.mp4" style="width:580px;height:326px;display:block"></video></div><div class="say" style="font-size:44px;text-align:center">🎅 🔔 🍬 🦌 ⛄<small>看完问：What can you see?</small></div>';b.appendChild(r);
+ var r=el("div","row");r.style.gap="30px";r.innerHTML='<div class="polaroid" style="padding:14px 14px 40px;transform:rotate(1.5deg)"><video controls preload="metadata" src="video/origin.mp4" style="width:580px;height:326px;display:block"></video></div><div class="say" style="font-size:44px;text-align:center">🎅 🔔 🍬 🦌 ⛄<small class="tchr">看完问：What can you see?</small></div>';b.appendChild(r);
  pg._stop=function(){var v=pg.querySelector("video");if(v)v.pause()}};
 R.word=function(pg,o){var it=o.item;var b=paperPage(pg,o,"What's in the bag?");
  var row=el("div","row");row.style.cssText+=";gap:50px;flex-wrap:nowrap";b.appendChild(row);
  var left=el("div","",'<div class="bob" style="cursor:pointer">'+gift(230)+'</div>');left.style.cursor="pointer";row.appendChild(left);
- var right=el("div","");right.style.cssText="text-align:center;min-width:440px";right.innerHTML='<div class="note">Open the gift. 点一下礼物盒</div>';row.appendChild(right);
+ var right=el("div","");right.style.cssText="text-align:center;min-width:440px";right.innerHTML='<div class="note">Open the gift!<span class="tchr">　点一下礼物盒</span></div>';row.appendChild(right);
  var opts=el("div","row");opts.style.display="none";b.appendChild(opts);
  left.onclick=function(){left.innerHTML='<div class="polaroid pop"><div class="e">'+it.e+'</div></div>';right.innerHTML='<div class="word">'+it.w+'</div><div class="cn">'+it.cn+'</div>';TXT[it.k]=it.w;play(it.k);
   var set=shuffle([it].concat(shuffle(W.filter(function(x){return x!==it})).slice(0,2)));opts.innerHTML="";opts.style.display="flex";
   set.forEach(function(x){var c=el("div","card",'<div class="e" style="font-size:64px">'+x.e+"</div>");c.onclick=function(){if(x===it){c.className="card ok";TXT[it.k]=it.w;play(it.k)}else{c.className="card no"}};opts.appendChild(c)})}};
 R.choose=function(pg,o){var b=paperPage(pg,o,"Listen and point.");
- var grid=el("div","row");b.appendChild(grid);var msg=el("div","note","点 Play 听词，点出对应的图");b.appendChild(msg);
+ var grid=el("div","row");b.appendChild(grid);var msg=el("div","note tchr","点 Play 听词，点出对应的图");b.appendChild(msg);
  var ctl=el("div","row");var bp=el("button","btn gold","▶ Play"),bn=el("button","btn small","Next friend ▶"),bm=el("button","btn small","Mix cards");ctl.appendChild(bp);ctl.appendChild(bn);ctl.appendChild(bm);b.appendChild(ctl);
  var target=null;
  function build(){grid.innerHTML="";shuffle(W).forEach(function(x){var c=el("div","card",'<div class="e">'+x.e+"</div>");c.onclick=function(){if(!target)return;if(x===target){c.className="card ok";msg.innerHTML="Yes! "+x.w+" "+x.cn;TXT[x.k]=x.w;play(x.k)}else{msg.innerHTML="再听一次，再找找 👂";play(target.k)}};grid.appendChild(c)})}
  function next(){var prev=target;do{target=W[Math.floor(Math.random()*W.length)]}while(target===prev);Array.prototype.forEach.call(grid.children,function(c){c.className="card"});msg.innerHTML="Find the "+target.w+". 听一听";TXT[target.k]=target.w;play("find"+target.k)}
  bp.onclick=function(){if(!target)next();else play("find"+target.k)};bn.onclick=next;bm.onclick=function(){build();target=null;msg.innerHTML="点 Play 听词"};build()};
 R.missing=function(pg,o){var b=paperPage(pg,o,"Look. Close your eyes. Open.");
- var row=el("div","row");row.style.gap="30px";b.appendChild(row);var msg=el("div","note","");b.appendChild(msg);var opt=el("div","row");b.appendChild(opt);
+ var row=el("div","row");row.style.gap="30px";b.appendChild(row);var msg=el("div","note tchr","");b.appendChild(msg);var opt=el("div","row");b.appendChild(opt);
  var ctl=el("div","row");var bh=el("button","btn gold","Hide one"),bn=el("button","btn small","New round");ctl.appendChild(bh);ctl.appendChild(bn);b.appendChild(ctl);
  var set,hid=null;function round(){set=shuffle(W).slice(0,3);hid=null;draw();opt.innerHTML="";msg.innerHTML="看看有哪三样，然后闭上眼睛 👀"}
  function draw(){row.innerHTML="";set.forEach(function(x){var c=el("div","card",'<div class="e">'+(x===hid?"❔":x.e)+"</div>"+(x===hid?'<div class="w">?</div>':'<div class="w">'+x.w+"</div>"));c.style.cursor="default";row.appendChild(c)})}
  bh.onclick=function(){if(hid)return;hid=set[Math.floor(Math.random()*3)];draw();msg.innerHTML="What's missing? 少了什么？";opt.innerHTML="";shuffle(set).forEach(function(x){var bb=el("button","btn small",x.w);bb.onclick=function(){if(x===hid){hid=null;draw();msg.innerHTML="Yes! "+x.w+" "+x.cn;TXT[x.k]=x.w;play(x.k)}else{bb.style.opacity=.4;msg.innerHTML="再想想 🤔"}};opt.appendChild(bb)})};
  bn.onclick=round;round()};
-R.game=function(pg,o){var b=paperPage(pg,o,o.g==="cups"||o.g==="sticks"?"Just play! 纯玩":"Say it first!");
- var area=el("div","row");area.style.cssText+=";flex-direction:column;gap:6px";b.appendChild(area);var msg=el("div","note","");b.appendChild(msg);var ctl=el("div","row");b.appendChild(ctl);
+R.game=function(pg,o){var b=paperPage(pg,o,o.g==="cups"||o.g==="sticks"?"Just play!":"Say it first!");
+ var area=el("div","row");area.style.cssText+=";flex-direction:column;gap:6px";b.appendChild(area);var msg=el("div","note tchr","");b.appendChild(msg);var ctl=el("div","row");b.appendChild(ctl);
  var rnd=function(){return W[Math.floor(Math.random()*W.length)]};
  if(o.g==="box"||o.g==="ring"){
   var big=el("div","big bob",o.g==="box"?"📦":"🎯");area.appendChild(big);var lab=el("div","say","?");area.appendChild(lab);
@@ -169,22 +168,22 @@ R.game=function(pg,o){var b=paperPage(pg,o,o.g==="cups"||o.g==="sticks"?"Just pl
   var shuf=function(){order=shuffle(W).slice(0,3);row.classList.add("shake");setTimeout(function(){row.classList.remove("shake")},700);draw(-1);msg.innerHTML="猜猜哪个杯子下面有什么？点一个杯子翻开"};
   var bs=el("button","btn gold","Shuffle");bs.onclick=shuf;ctl.appendChild(bs);shuf();
  }else if(o.g==="sticks"){
-  area.innerHTML='<div class="big bob" style="font-size:110px">🥢🥢🥢🥢🥢</div><div class="say">Ready? Steady? Go!<small>抓棍子游戏｜规则由老师现场定</small></div>';
+  area.innerHTML='<div class="big bob" style="font-size:110px">🥢🥢🥢🥢🥢</div><div class="say">Ready? Steady? Go!</div>';
   var bg=el("button","btn gold","🔊 Ready? Go!");bg.onclick=function(){TXT.readygo="Ready? Steady? Go!";play("readygo")};ctl.appendChild(bg);msg.innerHTML="纯玩：开心最重要";
  }else if(o.g==="call"){
   var n=0;var sc=el("div","big bob","🚪");area.appendChild(sc);var lab2=el("div","say","0 / 3");area.appendChild(lab2);
-  var bc=el("button","btn gold","Merry Christmas!");bc.style.fontSize="36px";bc.onclick=function(){if(n>=3)return;n++;lab2.innerHTML=n+" / 3";TXT.merry="Merry Christmas!";play("merry");if(n===3){setTimeout(function(){sc.className="big pop";sc.textContent="🎅";lab2.innerHTML="Ho, ho, ho! Merry Christmas!<small>圣诞老人来啦！</small>";TXT.hoho="Ho, ho, ho! Merry Christmas!";play("hoho")},900)}};ctl.appendChild(bc);
+  var bc=el("button","btn gold","Merry Christmas!");bc.style.fontSize="36px";bc.onclick=function(){if(n>=3)return;n++;lab2.innerHTML=n+" / 3";TXT.merry="Merry Christmas!";play("merry");if(n===3){setTimeout(function(){sc.className="big pop";sc.textContent="🎅";lab2.innerHTML="Ho, ho, ho! Merry Christmas!<small class=\"tchr\">圣诞老人来啦！</small>";TXT.hoho="Ho, ho, ho! Merry Christmas!";play("hoho")},900)}};ctl.appendChild(bc);
   var rr=el("button","btn small","↺ 重来");rr.onclick=function(){n=0;sc.className="big bob";sc.textContent="🚪";lab2.innerHTML="0 / 3"};ctl.appendChild(rr);msg.innerHTML="大家一起喊，每喊一次点一下";
  }
- if(o.tip)b.appendChild(el("div","note",o.tip))};
+ if(o.tip)b.appendChild(el("div","note tchr",o.tip))};
 R.gift=function(pg,o){var b=paperPage(pg,o,"Gifts and photo!");
- var r=el("div","row");r.style.gap="50px";r.innerHTML='<div class="bob">'+gift(210)+'</div><div class="say">Here you are.<br>Thank you!<small>圣诞老人发礼物 → 孩子说 Thank you! → 全体合照 📸</small></div>';b.appendChild(r);
+ var r=el("div","row");r.style.gap="50px";r.innerHTML='<div class="bob">'+gift(210)+'</div><div class="say">Here you are.<br>Thank you!<small class="tchr">圣诞老人发礼物 → 孩子说 Thank you! → 全体合照 📸</small></div>';b.appendChild(r);
  var c=el("div","row");var x=el("button","btn gold","🔊 Here you are.");x.onclick=function(){TXT.hereyouare="Here you are.";play("hereyouare")};c.appendChild(x);var y=el("button","btn small","Thank you!");y.onclick=function(){TXT.thankyou="Thank you!";play("thankyou")};c.appendChild(y);var z=el("button","btn small","📸 Say cheese!");z.onclick=function(){TXT.cheese="Say cheese! Merry Christmas!";play("cheese")};c.appendChild(z);b.appendChild(c)};
-R.end=function(pg,o){R.cover(pg,o);pg.querySelector(".t2").textContent="圣诞快乐！下次见";pg.querySelector(".hint").textContent="See you!";pg.querySelector(".t3").textContent="Merry Christmas & Happy New Year"};
+R.end=function(pg,o){R.cover(pg,o);pg.querySelector(".hint").textContent="See you!";pg.querySelector(".t3").textContent="Merry Christmas & Happy New Year"};
 
 /* ---------- 构建与翻页 ---------- */
 var pages=[];
-P.forEach(function(o){var pg=el("div","page");R[o.kind](pg,o);if(o.min>0&&o.kind!=="gift")pg.appendChild(el("div","tag","第 "+o.n+" 页 · "+o.min+" 分钟"));stage.appendChild(pg);pages.push(pg)});
+P.forEach(function(o){var pg=el("div","page");R[o.kind](pg,o);if(o.min>0&&o.kind!=="gift")pg.appendChild(el("div","tag tchr","第 "+o.n+" 页 · "+o.min+" 分钟"));stage.appendChild(pg);pages.push(pg)});
 var notes=$("#notes"),info=$("#info"),timerEl=$("#timer"),mapI=$("#map i");
 function fmt(s){var m=Math.floor(s/60),r=s%60;return m+":"+(r<10?"0":"")+r}
 function go(n){if(n<0||n>=P.length)return;if(pages[cur]&&pages[cur]._stop)pages[cur]._stop();audioEl.pause();cur=n;
