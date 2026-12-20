@@ -17,10 +17,10 @@ add({kind:"cover",block:"A",title:"Merry Christmas!",min:2,
  how:"2分钟：看主题画面（飘雪）。教师问 What can you see?，接受指图或单词。今天的词：bell、Santa、candy、deer、snowman；今天的句子：Merry Christmas!"});
 add({kind:"song",block:"A",title:"Jingle Bells",min:4,
  goal:"用歌曲导入，让所有孩子先开口哼唱。",
- how:"4分钟：放原曲《Jingle Bells》（教师自备音频），孩子站起来摇铃/拍手跟唱。屏幕上的歌词可点 Listen 听第一句。唱到 bells 时请孩子指一指铃铛。"});
+ how:"4分钟：点击播放歌曲视频《Jingle Bells》（老师提供，约2分27秒），孩子站起来摇铃/拍手跟唱。唱到 bells 时请孩子指一指铃铛。"});
 add({kind:"video",block:"A",title:"Why do we celebrate Christmas?",min:5,
  goal:"看视频了解圣诞节的由来，由视频引出今天的主题词。",
- how:"5分钟：播放教师准备的圣诞节由来视频（课前在本机装好，课件里放不了视频）。看完问 What did you see?，孩子说看到的东西，教师顺势引出 Santa、bell、candy、deer、snowman。"});
+ how:"5分钟：点击播放圣诞节由来视频（老师提供，Dr. Binocs Show，约3分34秒，英文）。看完问 What did you see?，孩子说看到的东西，教师顺势引出 Santa、bell、candy、deer、snowman。"});
 for(var i=0;i<W.length;i++)add({kind:"word",block:"B",title:"A little surprise.",min:2,item:W[i],
  goal:"在同一个词的图片、声音和指认之间建立联系："+W[i].w+"。",
  how:"每个词2分钟：教师先问 What's in the bag?，接受动作或猜测；点击 Open the bag，再口头说目标词，孩子跟说一遍。随后在三张图中指认。答错不扣分，教师再说一遍词让孩子重选。大一点的孩子可以请他们说出这个词的中文意思或拼一拼。"});
@@ -52,7 +52,7 @@ add({kind:"game",block:"C",title:"Game 5: Call Santa!",min:4,
  g:"call",tip:"喊三次，第三次圣诞老人进场"});
 add({kind:"song",block:"C",title:"Game 6: Sing with Santa",min:4,
  goal:"和圣诞老人一起唱 Jingle Bells。",
- how:"4分钟：圣诞老人带着大家再唱一遍《Jingle Bells》，孩子围成圈。屏幕上的歌词可点 Listen 听第一句。",
+ how:"4分钟：圣诞老人带着大家再唱一遍《Jingle Bells》，孩子围成圈；可再播同一个歌曲视频。",
  withSanta:1});
 add({kind:"gift",block:"D",title:"Here you are!",min:8,
  goal:"分发礼物，孩子说 Thank you!，然后合照。",
@@ -168,10 +168,11 @@ R.home=function(pg,o){var p=panel(pg,"red");snow(pg);head(p,o.title,"A gift for 
 
 var LYR=["Jingle bells, jingle bells,","Jingle all the way!","Oh, what fun it is to ride","In a one-horse open sleigh, hey!"];
 R.song=function(pg,o){var p=panel(pg,o.withSanta?"red":"dark");snow(pg);head(p,o.title,o.withSanta?"Sing with Santa!":"Sing and shake the bells!");
- var b=el("div","row");b.style.cssText+=";flex:1;gap:50px";b.innerHTML='<div class="big bob">'+(o.withSanta?"🎅":"🔔")+'</div><div class="say" style="text-align:left;font-size:44px;line-height:1.5">'+LYR.join("<br>")+'<small>放原曲，大家一起唱（歌词仅供提示）</small></div>';p.appendChild(b);
- var c=el("div","row");var x=el("button","btn gold","🔊 Listen（第一句）");x.onclick=function(){TXT.jingle="Jingle bells, jingle bells!";play("jingle")};c.appendChild(x);p.appendChild(c)};
+ var b=el("div","row");b.style.cssText+=";flex:1;gap:28px;flex-wrap:nowrap";b.innerHTML='<video controls preload="metadata" src="video/jingle.mp4" style="width:620px;height:349px;flex:none;background:#000;border-radius:16px;border:5px solid #f7d9a0"></video><div class="say" style="text-align:left;font-size:30px;line-height:1.5">'+LYR.join("<br>")+'<small>跟着视频唱（歌词仅供提示）</small></div>';p.appendChild(b);
+ pg._stop=function(){var v=pg.querySelector("video");if(v)v.pause()}};
 R.video=function(pg,o){var p=panel(pg,"dark");head(p,o.title,"Watch and say: What can you see?");
- var b=el("div","row");b.style.cssText+=";flex:1;flex-direction:column;gap:10px";b.innerHTML='<div style="width:760px;height:340px;border:6px dashed #f7d9a0;border-radius:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#f7d9a0;font-weight:800"><div style="font-size:48px">▶ 播放：圣诞节的由来视频</div><div style="font-size:26px;font-weight:600;margin-top:12px">老师课前准备好视频，单独播放</div></div><div class="say" style="font-size:40px">🎅　🔔　🍬　🦌　⛄<small>看完问：What can you see?</small></div>';p.appendChild(b)};
+ var b=el("div","row");b.style.cssText+=";flex:1;flex-direction:column;gap:8px";b.innerHTML='<video controls preload="metadata" src="video/origin.mp4" style="width:640px;height:360px;background:#000;border-radius:16px;border:5px solid #f7d9a0"></video><div class="say" style="font-size:34px">🎅　🔔　🍬　🦌　⛄<small>看完问：What can you see?</small></div>';p.appendChild(b);
+ pg._stop=function(){var v=pg.querySelector("video");if(v)v.pause()}};
 R.game=function(pg,o){var p=panel(pg,"");head(p,o.title,o.g==="cups"||o.g==="sticks"?"Just play! 纯玩":"Say it first!");
  var area=el("div","row");area.style.cssText+=";flex:1;gap:20px;flex-direction:column";p.appendChild(area);var msg=el("div","hint","");p.appendChild(msg);var ctl=el("div","row");p.appendChild(ctl);
  var rnd=function(){return W[Math.floor(Math.random()*W.length)]};
