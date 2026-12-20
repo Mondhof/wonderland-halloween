@@ -96,7 +96,7 @@ var TOTAL=t;
 
 /* ---------- 版式 ---------- */
 function paperPage(pg,o,sub,opts){opts=opts||{};pg.appendChild(el("div","plaid"));var pa=el("div","paper");pg.appendChild(pa);
- pa.appendChild(el("div","ttl",o.title));if(sub)pa.appendChild(el("div","sub",sub));
+ pa.appendChild(el("div","plogo",'<img src="assets/logo-color.png" alt="Wonderland">'));pa.appendChild(el("div","ttl",o.title));if(sub)pa.appendChild(el("div","sub",sub));
  pa.appendChild(el("div","mc","Merry Christmas"));pa.appendChild(el("div","",holly(120))).style.cssText="position:absolute;left:14px;bottom:6px;opacity:.9;z-index:1";pa.appendChild(el("div","",gift(70,"#1f7a42","#f5c04b"))).style.cssText="position:absolute;right:24px;bottom:4px;z-index:1;transform:rotate(6deg)";
  var body=el("div","body");pa.appendChild(body);return body}
 var R={};
@@ -109,12 +109,12 @@ R.cover=function(pg,o){pg.classList.add("cover","wool");snow(pg);
  var d=el("div","deco",'<span style="display:inline-block;margin-left:24px">'+santa(150)+'</span><span style="display:inline-block;margin-left:10px">'+gift(100)+'</span><span style="display:inline-block;margin-left:6px">'+gift(74,"#1f7a42","#fff")+'</span>');d.style.left="0";pg.appendChild(d);
  var d2=el("div","deco",tree(120));d2.style.right="30px";pg.appendChild(d2);
  pg.appendChild(el("div","hint","Let's open the door! →"))};
-R.contents=function(pg,o){pg.classList.add("contents","wool");pg.insertAdjacentHTML("beforeend",drift());
+R.contents=function(pg,o){pg.classList.add("contents","wool");pg.appendChild(el("div","wlogo",'<img src="assets/logo-white.png" alt="Wonderland">'));pg.insertAdjacentHTML("beforeend",drift());
  pg.appendChild(el("div","ct","Contents"));pg.appendChild(el("div","cs","今天的四个部分"));
  var items=[["01","Winter Overture","冬日序曲 · 歌曲和视频","r",430,170,bell(60)],["02","Christmas Words","圣诞词汇 · 听一听找一找","g",720,290,santa(60)],["03","Game Time","游戏时间 · 六个游戏","r",330,430,stocking(46)],["04","Gifts & Photos","礼物合照 · 分礼物拍照","g",760,520,holly(60)]];
  items.forEach(function(it,i){var p=el("div","pill "+it[3],'<span class="no">Part '+it[0]+'</span><span class="ic">'+it[6]+'</span>'+it[1]+'<small>'+it[2]+'</small>');p.style.left=it[4]+"px";p.style.top=it[5]+"px";p.style.animationDelay=(.6+i*.3)+"s";pg.appendChild(p)});
  pg.appendChild(el("div","deco",""));};
-R.divider=function(pg,o){pg.classList.add("divider","wool");
+R.divider=function(pg,o){pg.classList.add("divider","wool");pg.appendChild(el("div","wlogo",'<img src="assets/logo-white.png" alt="Wonderland">'));
  pg.appendChild(el("div","floor"));
  var door=el("div","door");door.innerHTML='<div class="glow"></div><div class="leaf l wool"></div><div class="leaf r wool"></div>';pg.appendChild(door);
  var peek=el("div","peek",santa(190));door.appendChild(peek);
